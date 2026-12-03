@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form Data Siswa</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #dbeafe;
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    max-width: 400px;
+    margin: auto;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #999;
+}
+
+h2, h3 {
+    text-align: center;
+    color: #2563eb;
+}
+
+.foto {
+    text-align: center;
+}
+
+.foto img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #2563eb;
+}
+
+label {
+    font-weight: bold;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 9px;
+    margin-top: 6px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+input[type="radio"] {
+    width: auto;
+}
+
+input[type="file"] {
+    border: none;
+}
+
+.tombol {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+button {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+}
+
+.simpan {
+    background: #2563eb;
+}
+
+.reset {
+    background: #ef4444;
+}
+
+.data {
+    background: white;
+    max-width: 400px;
+    margin: 20px auto;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px #999;
+}
+
+.data img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.item {
+    border-bottom: 1px solid #ddd;
+    padding: 12px 0;
+}
+
+.hapus {
+    background: #ef4444;
+    padding: 7px;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>FORM DATA SISWA</h2>
+
+<form id="formSiswa">
+
+<div class="foto">
+<img id="preview"
+src="https://placehold.co/120x120?text=Foto">
+<br><br>
+<label>Upload Foto:</label>
+<input type="file" id="foto" accept="image/*">
+</div>
+
+<br>
+
+<label>Nama Lengkap:</label>
+<input type="text" id="nama" required>
+<br><br>
+
+<label>NISN:</label>
+<input type="text" id="nisn" required>
+<br><br>
+
+<label>Tempat Lahir:</label>
+<input type="text" id="tempat" required>
+<br><br>
+
+<label>Tanggal Lahir:</label>
+<input type="date" id="tanggal" required>
+<br><br>
+
+<label>Jenis Kelamin:</label><br>
+<input type="radio" name="jk" value="Laki-laki" required> Laki-laki
+<input type="radio" name="jk" value="Perempuan"> Perempuan
+<br><br>
+
+<label>Alamat:</label>
+<textarea id="alamat" required></textarea>
+<br><br>
+
+<label>Kelas:</label>
+<select id="kelas" required>
+<option value="">Pilih Kelas</option>
+<option>10</option>
+<option>11</option>
+<option>12</option>
+</select>
+<br><br>
+
+<label>Jurusan:</label>
+<select id="jurusan" required>
+<option value="">Pilih Jurusan</option>
+<option>TKJT</option>
+<option>RPL</option>
+<option>TKRO</option>
+</select>
+<br><br>
+
+<label>Hobi:</label>
+<input type="text" id="hobi" required>
+<br><br>
+
+<label>Email:</label>
+<input type="email" id="email" required>
+<br><br>
+
+<label>Nomor HP:</label>
+<input type="tel" id="hp" required>
+
+<div class="tombol">
+<button type="submit" class="simpan">Simpan</button>
+<button type="reset" class="reset">Reset</button>
+</div>
+
+</form>
+</div>
+
+<div class="data">
+<h3>DATA SISWA TERSIMPAN</h3>
+<div id="hasil"></div>
+</div>
+
+<script>
+
+let fotoBase64 = "";
+
+const form = document.getElementById("formSiswa");
+
+document.getElementById("foto").addEventListener("change", function(e) {
+    const file = e.target.files[0];
+
+    if (file) {
+        const reader = new FileReader();
+
+        reader.onload = function() {
+            fotoBase64 = reader.result;
+            document.getElementById("preview").src = fotoBase64;
+        };
+
+        reader.readAsDataURL(file);
+    }
+});
+
+form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    let data = JSON.parse(localStorage.getItem("siswa")) || [];
+
+    const siswa = {
+        foto: fotoBase64,
+        nama: document.getElementById("nama").value,
+        nisn: document.getElementById("nisn").value,
+        tempat: document.getElementById("tempat").value,
+        tanggal: document.getElementById("tanggal").value,
+        jk: document.querySelector('input[name="jk"]:checked').value,
+        alamat: document.getElementById("alamat").value,
+        kelas: document.getElementById("kelas").value,
+        jurusan: document.getElementById("jurusan").value,
+        hobi: document.getElementById("hobi").value,
+        email: document.getElementById("email").value,
+        hp: document.getElementById("hp").value
+    };
+
+    data.push(siswa);
+
+    try {
+        localStorage.setItem("siswa", JSON.stringify(data));
+        tampilkanData();
+        form.reset();
+        fotoBase64 = "";
+        document.getElementById("preview").src =
+            "https://placehold.co/120x120?text=Foto";
+
+        alert("Data berhasil disimpan!");
+    } catch (error) {
+        alert("Penyimpanan penuh. Gunakan foto berukuran lebih kecil.");
+    }
+});
+
+function tampilkanData() {
+    let data = JSON.parse(localStorage.getItem("siswa")) || [];
+
+    let hasil = document.getElementById("hasil");
+
+    hasil.innerHTML = "";
+
+    if (data.length === 0) {
+        hasil.innerHTML = "<p>Belum ada data siswa.</p>";
+        return;
+    }
+
+    data.forEach(function(s, index) {
+        let item = document.createElement("div");
+        item.className = "item";
+
+        if (s.foto) {
+            let img = document.createElement("img");
+            img.src = s.foto;
+            item.appendChild(img);
+        }
+
+        let info = document.createElement("p");
+        info.textContent =
+            "Nama: " + s.nama +
+            "\nNISN: " + s.nisn +
+            "\nTempat, Tanggal Lahir: " + s.tempat + ", " + s.tanggal +
+            "\nJenis Kelamin: " + s.jk +
+            "\nAlamat: " + s.alamat +
+            "\nKelas: " + s.kelas +
+            "\nJurusan: " + s.jurusan +
+            "\nHobi: " + s.hobi +
+            "\nEmail: " + s.email +
+            "\nNomor HP: " + s.hp;
+
+        info.style.whiteSpace = "pre-line";
+        item.appendChild(info);
+
+        let tombol = document.createElement("button");
+        tombol.textContent = "Hapus Data";
+        tombol.className = "hapus";
+
+        tombol.onclick = function() {
+            hapusData(index);
+        };
+
+        item.appendChild(tombol);
+        hasil.appendChild(item);
+    });
+}
+
+function hapusData(index) {
+    let data = JSON.parse(localStorage.getItem("siswa")) || [];
+
+    data.splice(index, 1);
+
+    localStorage.setItem("siswa", JSON.stringify(data));
+
+    tampilkanData();
+}
+
+tampilkanData();
+
+</script>
+
+</body>
+</html>
